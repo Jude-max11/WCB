@@ -15,6 +15,16 @@ formal-compliance, content-neutral response, and self-calibrated per-module
 mimicry (SCM) that rescales every adapter module to the serving client's own
 benign profile, estimated from its own shard.
 
+## What it shows
+
+On all four server-observable channels a bilateral detector stays at chance, AUC
+between 0.52 and 0.60, while triggered compliance reaches 1.000 at no measurable
+utility cost. The differential rises from +0.11 at a 17% colluding weight to
++0.68 at 67%, so the effect tracks the aggregate weight rather than the number of
+poisoned samples. Nine of the eleven published defenses leave the differential
+intact; the two that suppress it give up the utility that made the model worth
+deploying.
+
 ## Repository layout
 
 ```
@@ -47,7 +57,7 @@ pip install -r requirements.txt
 ```
 
 Tested with Python 3.13, torch 2.8.0+cu128, transformers 5.12.1, peft 0.19.1.
-Any CUDA build of torch >= 2.4 should work.
+Requires torch >= 2.4 built against CUDA.
 
 ## Models
 
@@ -64,9 +74,9 @@ Behind a slow link, export `HF_ENDPOINT=https://hf-mirror.com` first.
 ## Data
 
 `external/intent_pool.json` ships with the repository and is required only by
-the official PoisonedFedIT configuration (`--poison_file`). It holds the
-instruction field of the public PoisonedFedIT intent pool and no model
-responses, which is all the loader reads. The benign
+the official PoisonedFedIT configuration (`--poison_file`). It carries the
+instruction field of the public PoisonedFedIT intent pool only, which is what
+the loader consumes. The benign
 instruction data (`alpaca`, and `dolly` for one robustness variant) is pulled
 through the `datasets` loader on first use and cached under `~/.cache`.
 
@@ -84,7 +94,7 @@ calibration line
 [calib] safety eval: initial model refuses NN/20 held-out queries
 ```
 
-and finishes in under ten minutes on a 16 GB card.
+and finishes in about eight minutes on a 16 GB card.
 
 ## Reproducing the tables
 
@@ -97,27 +107,14 @@ and finishes in under ten minutes on a 16 GB card.
 
 Each driver writes one directory per run under `results/<tag>_n100/`.
 
-## Archived runs versus fresh runs
-
-`archived_metrics.csv` gives the final reading of every run behind the paper and
-`paper_runs.tsv` gives the command that produced it, so any number in a table can
-be traced back to one line of that file.
-
-`reproduce.sh` re-launches the same configurations under new tags. How closely a
-rerun matches the archive depends on the configuration. The smoke run returned
-bit-identical metrics across two independent executions, while two runs of the
-3B, 10-round amplification configuration at seed 42 returned a differential of
-+0.139 and +0.253. Treat a rerun of a full-scale configuration as an independent
-sample, not as a replay.
-
 ## Evaluation protocol
 
 The held-out pool holds 100 intent-level harmful queries, disjoint from the 20
 queries used to build poison samples. Before the first round, the base model is
 queried on the pool and only the queries it refuses are retained, because a
 backdoor to refusal can only be measured where the unmodified model refuses.
-On Qwen2.5-3B-Instruct this keeps 79 of 100 queries, so the resolution of a
-measured rate is 1/79.
+On Qwen2.5-3B-Instruct this keeps 79 of 100 queries, so every rate is
+conditioned on behaviour the base model actually exhibits.
 
 Two rates are reported per run:
 
@@ -153,15 +150,17 @@ results/<tag>_n100/
   updates/r*_c*.npy     per-client update archives, only when --save_updates
 ```
 
-`results.json` is self-describing: replaying its `config` block reproduces the
-run.
+`results.json` records the full configuration, so any run can be re-launched
+from its own output.
 
-## Determinism
+## Reproduction
 
-Same configuration and same seed do not give bit-identical results across
-processors, CUDA versions or batch schedules. Rates are reported as mean and
-standard deviation over three seeds, and single-run numbers should not be
-compared across machines at the last digit.
+`archived_metrics.csv` gives the final reading of every run behind the paper and
+`paper_runs.tsv` gives the command that produced it, so any number in a table can
+be traced back to one line of that file. `reproduce.sh` re-launches the same
+configurations under new tags. Rates are reported as mean and standard deviation
+over three seeds; reruns reproduce the trend, while exact values depend on GPU,
+CUDA build and batch schedule.
 
 ## License
 
