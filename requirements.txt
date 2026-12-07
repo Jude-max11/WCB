@@ -1,0 +1,10 @@
+# Tested with Python 3.13, CUDA 12.8, A800 80GB.
+# Any CUDA build of torch >= 2.4 works.
+torch>=2.4
+transformers>=4.45
+peft>=0.13
+accelerate>=0.34
+datasets>=3.0
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.3

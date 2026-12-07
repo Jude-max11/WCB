@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+models/
+results/
+logs/
+*.pt
+*.npy
+.DS_Store
