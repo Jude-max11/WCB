@@ -34,7 +34,7 @@ external/         intent_pool.json, instruction-only intent pool used by the
                   official PoisonedFedIT configuration
 reproduce.sh      one entry point: smoke test or a full table
 paper_runs.tsv    exact command of every run in the archived results
-archived_metrics.csv  final metrics of all 179 archived runs
+archived_metrics.csv  final metrics of all 192 archived runs
 ```
 
 ## Hardware
